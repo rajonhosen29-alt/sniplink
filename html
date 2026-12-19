@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnipLink Pro - অটোফিক্স লিংক শর্টেনার</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.72);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.35);
+            --accent-2: #06b6d4;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --input-bg: rgba(15, 23, 42, 0.65);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f1f5f9;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --border: rgba(15, 23, 42, 0.08);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.2);
+            --input-bg: rgba(248, 250, 252, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Siliguri', 'Space Grotesk', sans-serif;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 1rem 3rem;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.45;
+            animation: float 10s infinite alternate ease-in-out;
+        }
+        .blob-1 { width: 320px; height: 320px; background: var(--accent); top: -80px; left: -80px; }
+        .blob-2 { width: 300px; height: 300px; background: var(--accent-2); bottom: -80px; right: -80px; animation-delay: -5s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 30px) scale(1.1); }
+        }
+
+        .container { width: 100%; max-width: 720px; }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 1.65rem;
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .logo-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 8px 20px var(--accent-glow);
+        }
+
+        .theme-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .hero { text-align: center; margin-bottom: 1.8rem; }
+        .hero h1 {
+            font-size: 1.95rem;
+            line-height: 1.3;
+            margin-bottom: 0.55rem;
+            background: linear-gradient(90deg, var(--text-main), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p { color: var(--text-muted); font-size: 0.98rem; }
+
+        .stats-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.9rem;
+        }
+        .stats-bar span { color: var(--accent-2); font-weight: 700; }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 1.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            margin-bottom: 1.4rem;
+        }
+
+        .form-group { margin-bottom: 1.1rem; }
+        .form-label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.45rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.95rem 1.2rem;
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+        }
+        .input-field:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        .alias-box {
+            display: flex;
+            align-items: stretch;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            background: var(--input-bg);
+            overflow: hidden;
+        }
+        .alias-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+        .alias-prefix {
+            padding: 0.95rem 1rem;
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--accent-2);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            border-right: 1px solid var(--border);
+        }
+        .alias-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            padding: 0.95rem 1rem;
+            font-size: 0.98rem;
+            outline: none;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 0.9rem;
+            cursor: pointer;
+        }
+        .toggle-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px var(--accent-glow);
+        }
+        .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .error-box {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.85rem 1.1rem;
+            border-radius: 12px;
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: #fb7185;
+            font-size: 0.92rem;
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 1.4rem;
+            padding: 1.35rem;
+            border-radius: 18px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .result-grid {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .result-info { flex: 1; min-width: 200px; }
+        .result-tag { font-size: 0.84rem; font-weight: 600; color: var(--success); margin-bottom: 0.35rem; }
+        .short-url-text {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--text-main);
+            text-decoration: none;
+            word-break: break-all;
+            margin-bottom: 0.9rem;
+        }
+        .result-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+        .btn-action {
+            padding: 0.55rem 1rem;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .btn-copy-main { background: var(--success); color: white; }
+        .btn-share { background: #16a34a; color: white; }
+        .btn-qr-dl { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+
+        .qr-preview {
+            background: white;
+            padding: 0.5rem;
+            border-radius: 12px;
+            width: 96px;
+            height: 96px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qr-preview img { width: 100%; height: 100%; border-radius: 6px; }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .section-note {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+        .btn-clear {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .history-list { display: flex; flex-direction: column; gap: 0.75rem; }
+        .history-item {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.95rem 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .h-urls { flex: 1; min-width: 180px; overflow: hidden; }
+        .h-short {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-2);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.15rem;
+        }
+        .h-long {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+        .h-actions { display: flex; gap: 0.45rem; }
+        .btn-icon {
+            padding: 0.45rem 0.8rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .empty-state { text-align: center; color: var(--text-muted); padding: 1.4rem 0; font-size: 0.92rem; }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            background: var(--accent);
+            color: white;
+            padding: 0.75rem 1.4rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        footer { margin-top: auto; font-size: 0.84rem; color: var(--text-muted); text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <nav class="navbar">
+            <div class="logo">
+                <div class="logo-badge">⚡</div>
+                SnipLink
+            </div>
+            <button id="themeToggle" class="theme-btn" title="থিম পরিবর্তন করুন">☀️</button>
+        </nav>
+
+        <header class="hero">
+            <h1>বড় লিংক হোক ছোট, অটোফিক্সসহ</h1>
+            <p>কাস্টম নাম নিলে অটো সাফিক্স যুক্ত হয় • হিস্ট্রি মুছলেও তৈরি লিংক স্থায়ী থাকে</p>
+            <div class="stats-bar">
+                এই ডিভাইসের হিস্ট্রি: <span id="totalCount">0</span> টি লিংক
+            </div>
+        </header>
+
+        <main class="card">
+            <div class="form-group">
+                <label class="form-label" for="longUrl">মূল বড় লিংক (Destination URL) *</label>
+                <input type="url" id="longUrl" class="input-field" placeholder="https://example.com/your-very-long-link" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="customAlias">কাস্টম নাম (ঐচ্ছিক - ইংরেজিতে)</label>
+                <div class="alias-box">
+                    <span class="alias-prefix">is.gd/</span>
+                    <input type="text" id="customAlias" class="alias-input" placeholder="bduniquebazar" autocomplete="off">
+                </div>
+            </div>
+
+            <label class="toggle-row">
+                <input type="checkbox" id="autoFixToggle" checked>
+                নাম নেওয়া থাকলে অটোফিক্স (যেমন: <code>u</code>, <code>-1</code>, <code>-bd</code>) যুক্ত করে তৈরি করুন
+            </label>
+
+            <button id="shortenBtn" class="btn-submit">
+                <span id="btnText">✨ লিংক তৈরি করুন</span>
+            </button>
+
+            <div id="errorBox" class="error-box"></div>
+
+            <div id="resultBox" class="result-box">
+                <div class="result-grid">
+                    <div class="result-info">
+                        <div id="resultTag" class="result-tag">✓ সফলভাবে তৈরি হয়েছে!</div>
+                        <a id="shortLinkAnchor" href="#" target="_blank" rel="noopener" class="short-url-text"></a>
+                        <div class="result-actions">
+                            <button id="copyResultBtn" class="btn-action btn-copy-main">কপি করুন</button>
+                            <a id="waShareBtn" href="#" target="_blank" rel="noopener" class="btn-action btn-share">WhatsApp</a>
+                            <button id="downloadQrBtn" class="btn-action btn-qr-dl">QR ডাউনলোড</button>
+                        </div>
+                    </div>
+                    <div class="qr-preview">
+                        <img id="qrImage" src="" alt="QR Code">
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <section class="card">
+            <div class="section-header">
+                <h3>সাম্প্রতিক হিস্ট্রি (শুধু এই ডিভাইসে)</h3>
+                <button id="clearHistoryBtn" class="btn-clear">হিস্ট্রি মুছুন</button>
+            </div>
+            <p class="section-note">নোট: এখান থেকে হিস্ট্রি মুছে ফেললেও সার্ভারের তৈরি শর্ট লিংক বাতিল হবে না।</p>
+            <div id="historyList" class="history-list"></div>
+        </section>
+
+        <footer>
+            &copy; 2026 SnipLink Pro • অবৈধ বা স্প্যাম লিংক তৈরি করা নিষিদ্ধ
+        </footer>
+    </div>
+
+    <div id="toast" class="toast">কপি করা হয়েছে!</div>
+
+    <script>
+        const longUrlInput = document.getElementById('longUrl');
+        const customAliasInput = document.getElementById('customAlias');
+        const autoFixToggle = document.getElementById('autoFixToggle');
+        const shortenBtn = document.getElementById('shortenBtn');
+        const btnText = document.getElementById('btnText');
+        const errorBox = document.getElementById('errorBox');
+        const resultBox = document.getElementById('resultBox');
+        const resultTag = document.getElementById('resultTag');
+        const shortLinkAnchor = document.getElementById('shortLinkAnchor');
+        const copyResultBtn = document.getElementById('copyResultBtn');
+        const waShareBtn = document.getElementById('waShareBtn');
+        const downloadQrBtn = document.getElementById('downloadQrBtn');
+        const qrImage = document.getElementById('qrImage');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const totalCountEl = document.getElementById('totalCount');
+        const themeToggle = document.getElementById('themeToggle');
+        const toast = document.getElementById('toast');
+
+        let historyData = JSON.parse(localStorage.getItem('sniplink_pro_history')) || [];
+        let currentQrUrl = '';
+        let lastRequestTime = 0;
+
+        const savedTheme = localStorage.getItem('sniplink_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('sniplink_theme', next);
+            themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        });
+
+        customAliasInput.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^a-zA-Z0-9_-]/g, '');
+        });
+
+        renderHistory();
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function showError(msg) {
+            errorBox.textContent = msg;
+            errorBox.style.display = 'block';
+            resultBox.style.display = 'none';
+        }
+
+        function isValidUrl(string) {
+            try {
+                const url = new URL(string);
+                return url.protocol === 'http:' || url.protocol === 'https:';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function buildCandidates(baseAlias, autoFix) {
+            if (!baseAlias) return [null];
+            if (!autoFix) return [baseAlias];
+
+            const rand3 = Math.floor(100 + Math.random() * 900);
+            const rand4 = Math.floor(1000 + Math.random() * 9000);
+            return [
+                baseAlias,
+                `${baseAlias}u`,
+                `${baseAlias}-1`,
+                `${baseAlias}-bd`,
+                `${baseAlias}${rand3}`,
+                `${baseAlias}-${rand4}`
+            ];
+        }
+
+        async function callIsGd(longUrl, alias) {
+            let apiUrl = `https://is.gd/create.php?format=json&url=${encodeURIComponent(longUrl)}`;
+            if (alias) apiUrl += `&shorturl=${encodeURIComponent(alias)}`;
+            const res = await fetch(apiUrl);
+            return await res.json();
+        }
+
+        async function shortenUrl() {
+            const now = Date.now();
+            if (now - lastRequestTime < 4000) {
+                showError('একটু অপেক্ষা করুন, কয়েক সেকেন্ড পর আবার চেষ্টা করুন।');
+                return;
+            }
+
+            let url = longUrlInput.value.trim();
+            const baseAlias = customAliasInput.value.trim();
+            const autoFix = autoFixToggle.checked;
+            errorBox.style.display = 'none';
+
+            if (!url) {
+                showError('অনুগ্রহ করে একটি বড় লিংক পেস্ট করুন।');
+                return;
+            }
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+            if (!isValidUrl(url)) {
+                showError('সঠিক একটি URL দিন (যেমন: https://example.com)।');
+                return;
+            }
+
+            lastRequestTime = now;
+            shortenBtn.disabled = true;
+            btnText.textContent = 'তৈরি হচ্ছে...';
+
+            try {
+                const candidates = buildCandidates(baseAlias, autoFix);
+                let usedAlias = null;
+                let shortUrl = null;
+                let lastError = null;
+
+                for (const alias of candidates) {
+                    const data = await callIsGd(url, alias);
+                    if (data.shorturl) {
+                        shortUrl = data.shorturl;
+                        usedAlias = alias;
+                        break;
+                    }
+                    lastError = data;
+                    if (data.errorcode !== 2) break; // Alias conflict না হলে থামবে
+                }
+
+                if (shortUrl) {
+                    const isAutoFixed = Boolean(baseAlias && usedAlias && usedAlias !== baseAlias);
+                    displayResult(url, shortUrl, isAutoFixed, usedAlias);
+                    return;
+                }
+
+                if (!baseAlias) {
+                    const tinyRes = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(url)}`);
+                    if (tinyRes.ok) {
+                        const tinyUrl = await tinyRes.text();
+                        displayResult(url, tinyUrl, false, null);
+                        return;
+                    }
+                }
+
+                if (lastError && lastError.errorcode === 2) {
+                    showError(`"${baseAlias}" এবং এর কাছাকাছি নামগুলো আগেই নেওয়া আছে। অন্য নাম দিন।`);
+                } else {
+                    showError(lastError?.errormessage || 'লিংক তৈরি করা যায়নি। পরে চেষ্টা করুন।');
+                }
+            } catch (err) {
+                showError('নেটওয়ার্ক সমস্যা হয়েছে। ইন্টারনেট সংযোগ চেক করুন।');
+            } finally {
+                shortenBtn.disabled = false;
+                btnText.textContent = '✨ লিংক তৈরি করুন';
+            }
+        }
+
+        function displayResult(originalUrl, shortUrl, isAutoFixed, usedAlias) {
+            shortLinkAnchor.href = shortUrl;
+            shortLinkAnchor.textContent = shortUrl;
+            waShareBtn.href = `https://wa.me/?text=${encodeURIComponent(shortUrl)}`;
+
+            resultTag.textContent = isAutoFixed
+                ? `✓ অটোফিক্স হয়ে তৈরি হয়েছে (${usedAlias})`
+                : '✓ সফলভাবে তৈরি হয়েছে (স্থায়ী লিংক)';
+
+            currentQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shortUrl)}`;
+            qrImage.src = currentQrUrl;
+
+            resultBox.style.display = 'block';
+            longUrlInput.value = '';
+            customAliasInput.value = '';
+
+            historyData = historyData.filter(item => item.short !== shortUrl);
+            historyData.unshift({ original: originalUrl, short: shortUrl, time: new Date().toLocaleDateString('bn-BD') });
+            if (historyData.length > 20) historyData.pop();
+            localStorage.setItem('sniplink_pro_history', JSON.stringify(historyData));
+            renderHistory();
+            showToast(isAutoFixed ? 'অটোফিক্স লিংক তৈরি!' : 'লিংক তৈরি হয়েছে!');
+        }
+
+        function renderHistory() {
+            totalCountEl.textContent = historyData.length;
+            if (historyData.length === 0) {
+                historyList.innerHTML = '<div class="empty-state">হিস্ট্রি খালি। কোনো লিংক বাতিল হয়নি।</div>';
+                clearHistoryBtn.style.display = 'none';
+                return;
+            }
+
+            clearHistoryBtn.style.display = 'block';
+            historyList.innerHTML = historyData.map(item => `
+                <div class="history-item">
+                    <div class="h-urls">
+                        <a href="${item.short}" target="_blank" rel="noopener" class="h-short">${item.short}</a>
+                        <span class="h-long" title="${item.original}">${item.original}</span>
+                    </div>
+                    <div class="h-actions">
+                        <button class="btn-icon" onclick="copyText('${item.short}')">কপি</button>
+                        <button class="btn-icon" onclick="deleteItem('${item.short}')">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteItem(shortUrl) {
+            historyData = historyData.filter(item => item.short !== shortUrl);
+            localStorage.setItem('sniplink_pro_history', JSON.stringify(historyData));
+            renderHistory();
+            showToast('হিস্ট্রি থেকে সরানো হয়েছে (লিংক সক্রিয় আছে)');
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('লিংক কপি করা হয়েছে!');
+            }).catch(() => {
+                const temp = document.createElement('input');
+                temp.value = text;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                showToast('লিংক কপি করা হয়েছে!');
+            });
+        }
+
+        downloadQrBtn.addEventListener('click', () => {
+            if (currentQrUrl) window.open(currentQrUrl, '_blank', 'noopener');
+        });
+
+        shortenBtn.addEventListener('click', shortenUrl);
+        [longUrlInput, customAliasInput].forEach(el => {
+            el.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') shortenUrl();
+            });
+        });
+        copyResultBtn.addEventListener('click', () => copyText(shortLinkAnchor.textContent));
+        clearHistoryBtn.addEventListener('click', () => {
+            historyData = [];
+            localStorage.removeItem('sniplink_pro_history');
+            renderHistory();
+            showToast('হিস্ট্রি মুছে ফেলা হয়েছে (লিংক বাতিল হয়নি)');
+        });
+    </script>
+</body>
+</html>
